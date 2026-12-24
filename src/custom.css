@@ -1,0 +1,112 @@
+:root {
+  --background: #020408;
+  --foreground: #FFFFFF;
+  --card: #060910;
+  --card-foreground: #FFFFFF;
+  --popover: #060910;
+  --popover-foreground: #FFFFFF;
+  --primary: #0D9488;
+  --primary-foreground: #FFFFFF;
+  --secondary: #F4A261;
+  --secondary-foreground: #020408;
+  --muted: #0A1428;
+  --muted-foreground: #A0AEC0;
+  --accent: #0D9488;
+  --accent-foreground: #FFFFFF;
+  --border: #1A263C;
+  --input: #1A263C;
+  --ring: #0D9488;
+  --radius: 1rem;
+}
+
+.dark {
+  --background: #020408;
+  --foreground: #FFFFFF;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: 'Inter', sans-serif;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  font-family: 'Bricolage Grotesque', sans-serif;
+  color: #FFFFFF;
+}
+
+.text-fancy {
+  background: linear-gradient(to right, #2DD4BF, #FDBA74, #A78BFA, #FDBA74, #2DD4BF);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shine 5s linear infinite;
+  display: inline-block;
+}
+
+@keyframes shine {
+  to {
+    background-position: 200% center;
+  }
+}
+
+.glass {
+  background: rgba(6, 9, 16, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #020408;
+}
+::-webkit-scrollbar-thumb {
+  background: #1A263C;
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #0D9488;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+}
+
+.shining-white {
+  color: #FFFFFF;
+  font-weight: 800;
+}
+
+.text-gradient-primary {
+  background: linear-gradient(to right, #ffffff, #f1f5f9, #ffffff);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* Admin Dashboard Utilities */
+.sidebar-active {
+  background: linear-gradient(to right, rgba(13, 148, 136, 0.1), transparent);
+  border-left: 2px solid var(--primary);
+}
+
+@keyframes pulse-soft {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 2s infinite;
+}
