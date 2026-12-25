@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import * as s from "@/lib/supabase";
 import { toast } from "sonner";
+import { useContent } from "@/context/ContentContext";
 import { SERVICES, PROJECT_IMAGES, NIGERIAN_FAQ, TESTIMONIALS } from "@/lib/constants";
 
 const ORIGINALS: Record<string, any[]> = {
@@ -46,6 +47,7 @@ function Login({ reset, done }: { reset: boolean; done: () => void }) {
 
 function Dashboard({ out }: { out: () => void }) {
   const [tab, setTab] = useState("overview");
+  const { content } = useContent();
   const [items, setItems] = useState<any[]>([]), [enq, setEnq] = useState<any[]>([]), [files, setFiles] = useState<any[]>([]);
   const [cfg, setCfg] = useState<any>({}), [edit, setEdit] = useState<any>(null);
   const load = () => Promise.all([
@@ -55,6 +57,15 @@ function Dashboard({ out }: { out: () => void }) {
   useEffect(() => { load(); }, []);
   const act = (f: () => Promise<unknown>) => run(async () => { await f(); await load(); });
   const patch = (q: string, method: string, body?: unknown) => s.db(q, { method, body: body ? JSON.stringify(body) : undefined });
+  const original = (): Record<string, string> => {
+    const { contact: c, settings: g, hero: h, about: a, skills: k } = content;
+    return { businessName: g.businessName, logo: g.logo || "", siteDescription: g.siteDescription, email: c.email, phone: c.phone, whatsapp: c.whatsapp, location: c.location,
+      facebook: c.facebook, instagram: c.instagram, twitter: c.twitter, linkedin: c.linkedin, github: c.github,
+      heroTitle: h.title, heroSubtitle: h.subtitle, heroDescription: h.description,
+      aboutTitle: a.title, aboutHighlight: a.highlight, aboutText: a.description.join("\n\n"), aboutQuote: a.quote,
+      skillsFrontend: k.frontend.join(", "), skillsBackend: k.backend.join(", "), skillsMobile: k.mobile.join(", "), skillsTools: k.tools.join(", ") };
+  };
+  const importSettings = () => act(() => patch("cms_settings?id=eq.1", "PATCH", { data: { ...original(), ...Object.fromEntries(Object.entries(cfg).filter(([, v]) => v)) } }));
   const save = (e: FormEvent) => {
     e.preventDefault();
     const { id, created_at, ...row } = edit;
@@ -94,6 +105,7 @@ function Dashboard({ out }: { out: () => void }) {
       {files.map(f => <div key={f.name} className="flex justify-between gap-2"><a className="truncate underline" href={s.fileUrl(f.name)} target="_blank">{f.name}</a>
         <button onClick={() => { const used = items.some(i => `${i.image} ${i.body}`.includes(f.name)) || JSON.stringify(cfg).includes(f.name); used ? toast.error("File is in use") : confirm("Delete?") && act(() => s.removeFile(f.name)); }}>Delete</button></div>)}</>}
     {(tab === "settings" || tab in SECTIONS) && <form className="space-y-2" onSubmit={e => { e.preventDefault(); act(() => patch("cms_settings?id=eq.1", "PATCH", { data: cfg })); }}>
+      <button type="button" className="underline" onClick={importSettings}>Import original content</button>
       {(SECTIONS[tab] || SETTINGS).map(k => <label key={k} className="block text-sm">{k}<textarea rows={k === "aboutText" ? 8 : 1} className={box} value={cfg[k] || ""} onChange={e => setCfg({ ...cfg, [k]: e.target.value })} /></label>)}
       <button className={btn}>Save</button></form>}
   </div>;
