@@ -19,6 +19,7 @@ export default function Navbar() {
   const location = useLocation();
   const { content } = useContent();
   const { settings } = content;
+  const links = navLinks;
 
   const socialLinks = [
     { Icon: Linkedin, href: settings.socials.linkedin, label: "LinkedIn" },
@@ -62,7 +63,7 @@ export default function Navbar() {
           className="flex items-center gap-2 group z-50"
         >
           <div className="h-8 w-8 md:h-10 md:w-10 rounded-xl bg-primary flex items-center justify-center text-primary-foreground group-hover:scale-110 transition-transform flex-shrink-0 shadow-lg shadow-primary/20">
-            <Laptop size={18} className="md:w-[22px]" />
+            {settings.logo ? <img src={settings.logo} alt="" className="h-full w-full rounded-xl object-cover" /> : <Laptop size={18} className="md:w-[22px]" />}
           </div>
           <div className="flex flex-col">
             <span className="text-[7px] md:text-[9px] font-bold tracking-widest text-primary uppercase leading-none">{settings.businessName}</span>
@@ -72,7 +73,7 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav className="hidden md:flex items-center gap-8">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.name}
               to={link.href}
@@ -125,7 +126,7 @@ export default function Navbar() {
             className="fixed inset-0 z-40 bg-background md:hidden flex flex-col pt-24 pb-12 px-6"
           >
             <div className="flex flex-col gap-8 flex-grow">
-              {navLinks.map((link, i) => (
+              {links.map((link, i) => (
                 <motion.div
                   key={link.name}
                   initial={{ opacity: 0, x: 20 }}

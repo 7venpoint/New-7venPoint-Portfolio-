@@ -33,7 +33,9 @@ export interface ContentState {
     stats: { label: string; value: string }[];
   };
   servicesSectionImage?: string;
+  pages?: { name: string; href: string }[];
   settings: {
+    logo?: string;
     siteName: string;
     siteDescription: string;
     businessName: string;
@@ -115,17 +117,25 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   useEffect(() => {
     const load = async () => {
-      const [rows, cfg] = await Promise.all([db("cms_items?type=in.(service,project)&published=is.true&order=featured.desc,created_at.desc"), db("cms_settings?id=eq.1")]);
+      const [rows, cfg] = await Promise.all([db("cms_items?type=in.(service,project,faq,testimonial,page)&published=is.true&order=featured.desc,created_at.desc"), db("cms_settings?id=eq.1")]);
       const d = Object.fromEntries(Object.entries(cfg[0]?.data || {}).filter(([, v]) => v)) as any;
       const sv = rows.filter((r: any) => r.type === "service").map((r: any) => ({ title: r.title, description: r.summary || "", icon: "Globe", price: r.price }));
       const pj = rows.filter((r: any) => r.type === "project").map((r: any) => ({ title: r.title, description: r.summary || "", image: r.image, tags: (r.tags || "").split(",").filter(Boolean), link: r.url, caseStudy: r.url }));
+      const fq = rows.filter((r: any) => r.type === "faq").map((r: any) => ({ question: r.title, answer: r.body || "" }));
       const S = DEFAULT_STATE;
+      const tm = rows.filter((r: any) => r.type === "testimonial").map((r: any) => ({ name: r.title, role: r.category || "", content: r.body || "", avatar: r.image || d.logo || "/favicon.ico" }));
+      const list = (v: string | undefined, old: string[]) => v ? v.split(",").map(x => x.trim()).filter(Boolean) : old;
       setContent({ ...S,
+        faq: fq.length ? fq : S.faq,
+        testimonials: tm.length ? tm : S.testimonials,
+        skills: { frontend: list(d.skillsFrontend, S.skills.frontend), backend: list(d.skillsBackend, S.skills.backend), mobile: list(d.skillsMobile, S.skills.mobile), tools: list(d.skillsTools, S.skills.tools) },
+        pages: rows.filter((r: any) => r.type === "page" && r.featured).map((r: any) => ({ name: r.title, href: `/p/${r.slug}` })),
+        about: { ...S.about, title: d.aboutTitle || S.about.title, highlight: d.aboutHighlight || S.about.highlight, quote: d.aboutQuote || S.about.quote, description: d.aboutText ? d.aboutText.split(/\n\n+/) : S.about.description },
         services: sv.length ? sv : S.services,
         projects: pj.length ? { ...S.projects, projects: pj } : S.projects,
         contact: { ...S.contact, ...d },
         hero: { title: d.heroTitle || S.hero.title, subtitle: d.heroSubtitle || S.hero.subtitle, description: d.heroDescription || S.hero.description },
-        settings: { ...S.settings, businessName: d.businessName || S.settings.businessName, siteDescription: d.siteDescription || S.settings.siteDescription, socials: { ...S.settings.socials, ...d } } });
+        settings: { ...S.settings, logo: d.logo, businessName: d.businessName || S.settings.businessName, siteDescription: d.siteDescription || S.settings.siteDescription, socials: { ...S.settings.socials, ...d } } });
     };
     if (configured) load().catch(console.error).finally(() => setLoading(false)); else setLoading(false);
   }, []);

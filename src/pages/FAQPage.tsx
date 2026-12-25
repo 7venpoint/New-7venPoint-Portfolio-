@@ -4,12 +4,13 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { NIGERIAN_FAQ } from "@/lib/constants";
+import { useContent } from "@/context/ContentContext";
 import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Reveal } from "@/components/shared/Reveal";
 
 export default function FAQPage() {
+  const { content } = useContent();
   return (
     <div className="pt-32 min-h-screen bg-background">
       <div className="container mx-auto px-6 py-16">
@@ -28,7 +29,7 @@ export default function FAQPage() {
 
         <div className="max-w-4xl mx-auto mb-24">
           <Accordion type="single" collapsible className="w-full space-y-4">
-            {NIGERIAN_FAQ.map((faq, index) => (
+            {content.faq.map((faq, index) => (
               <AccordionItem key={index} value={`item-${index}`} className="glass rounded-[2rem] border-white/5 px-8 overflow-hidden transition-all hover:border-primary/30 group">
                 <AccordionTrigger className="text-left text-xl font-bold py-8 hover:no-underline hover:text-primary transition-colors">
                   {faq.question}
