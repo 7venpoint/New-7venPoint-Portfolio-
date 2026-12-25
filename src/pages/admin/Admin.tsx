@@ -2,10 +2,11 @@ import { useEffect, useState, type FormEvent } from "react";
 import * as s from "@/lib/supabase";
 import { toast } from "sonner";
 import { useContent } from "@/context/ContentContext";
-import { SERVICES, PROJECT_IMAGES, NIGERIAN_FAQ, TESTIMONIALS } from "@/lib/constants";
+import { ADDITIONAL_SERVICES, SERVICES, PROJECT_IMAGES, NIGERIAN_FAQ, TESTIMONIALS } from "@/lib/constants";
 
 const ORIGINALS: Record<string, any[]> = {
-  service: SERVICES.map(x => ({ title: x.title, summary: x.description, price: x.price })),
+  service: [...SERVICES.map(x => ({ title: x.title, summary: x.description, price: x.price, category: null as string | null })),
+    ...ADDITIONAL_SERVICES.map(x => ({ title: x.name, summary: "", price: x.price, category: "Additional" }))],
   project: PROJECT_IMAGES.projects.map(x => ({ title: x.title, summary: x.description, image: x.image, url: x.link, tags: x.tags.join(",") })),
   faq: NIGERIAN_FAQ.map(x => ({ title: x.question, body: x.answer })),
   testimonial: TESTIMONIALS.map(x => ({ title: x.name, category: x.role, body: x.content, image: x.avatar })),
@@ -91,8 +92,8 @@ function Dashboard({ out }: { out: () => void }) {
       {["published", "featured"].map(f => <label key={f} className="mr-4"><input type="checkbox" checked={!!edit[f]} onChange={e => setEdit({ ...edit, [f]: e.target.checked })} /> {f}</label>)}
       <div><button className={btn}>Save</button> <button type="button" onClick={() => setEdit(null)}>Cancel</button></div>
     </form> : <><button className={btn} onClick={() => setEdit({ type: tab, title: "", published: false, featured: false })}>Add new</button>
-      {ORIGINALS[tab] && <button className="ml-3 underline" onClick={() => act(() => s.db("cms_items?on_conflict=type,slug", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(ORIGINALS[tab].map(o => ({ ...o, type: tab, slug: slugify(o.title), published: true }))) }))}>Import original content</button>}
-      {items.filter(i => i.type === tab).map(i => <div key={i.id} className="flex justify-between gap-2 border-b border-border py-2"><span>{i.title} {i.published ? "" : "(draft)"}</span>
+      {ORIGINALS[tab] && <button className="ml-3 underline" onClick={() => act(() => s.db("cms_items?on_conflict=type,slug", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(ORIGINALS[tab].map(o => ({ ...o, type: tab, slug: slugify((o.category === "Additional" ? "extra " : "") + o.title), published: true }))) }))}>Import original content</button>}
+      {items.filter(i => i.type === tab).map(i => <div key={i.id} className="flex justify-between gap-2 border-b border-border py-2"><span>{i.title}{i.category === "Additional" ? " [Additional]" : ""} {i.published ? "" : "(draft)"}</span>
         <span className="flex gap-3"><button onClick={() => { const d = i.publish_at && new Date(i.publish_at); setEdit({ ...i, publish_at: d ? new Date(+d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "" }); }}>Edit</button>
           <button onClick={() => confirm("Delete?") && act(() => patch(`cms_items?id=eq.${i.id}`, "DELETE"))}>Delete</button></span></div>)}</>)}
     {tab === "enquiries" && enq.map(q => <div key={q.id} className="space-y-1 rounded-xl border border-border p-3">

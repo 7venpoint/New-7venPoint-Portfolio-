@@ -33,6 +33,7 @@ export interface ContentState {
     stats: { label: string; value: string }[];
   };
   servicesSectionImage?: string;
+  extraServices?: { name: string; price: string }[];
   pages?: { name: string; href: string }[];
   settings: {
     logo?: string;
@@ -119,7 +120,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const load = async () => {
       const [rows, cfg] = await Promise.all([db("cms_items?type=in.(service,project,faq,testimonial,page)&published=is.true&order=featured.desc,created_at.desc"), db("cms_settings?id=eq.1")]);
       const d = Object.fromEntries(Object.entries(cfg[0]?.data || {}).filter(([, v]) => v)) as any;
-      const sv = rows.filter((r: any) => r.type === "service").map((r: any) => ({ title: r.title, description: r.summary || "", icon: "Globe", price: r.price }));
+      const sv = rows.filter((r: any) => r.type === "service" && r.category !== "Additional").map((r: any) => ({ title: r.title, description: r.summary || "", icon: "Globe", price: r.price }));
       const pj = rows.filter((r: any) => r.type === "project").map((r: any) => ({ title: r.title, description: r.summary || "", image: r.image, tags: (r.tags || "").split(",").filter(Boolean), link: r.url, caseStudy: r.url }));
       const fq = rows.filter((r: any) => r.type === "faq").map((r: any) => ({ question: r.title, answer: r.body || "" }));
       const S = DEFAULT_STATE;
@@ -127,6 +128,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
       const list = (v: string | undefined, old: string[]) => v ? v.split(",").map(x => x.trim()).filter(Boolean) : old;
       setContent({ ...S,
         faq: fq.length ? fq : S.faq,
+        extraServices: rows.filter((r: any) => r.type === "service" && r.category === "Additional").map((r: any) => ({ name: r.title, price: r.price || "" })),
         testimonials: tm.length ? tm : S.testimonials,
         skills: { frontend: list(d.skillsFrontend, S.skills.frontend), backend: list(d.skillsBackend, S.skills.backend), mobile: list(d.skillsMobile, S.skills.mobile), tools: list(d.skillsTools, S.skills.tools) },
         pages: rows.filter((r: any) => r.type === "page" && r.featured).map((r: any) => ({ name: r.title, href: `/p/${r.slug}` })),

@@ -1,6 +1,7 @@
 import React from "react";
 import { Layout, Globe, Smartphone, Figma, ShoppingBag, Zap, Check, ArrowRight } from "lucide-react";
 import { useContent } from "@/context/ContentContext";
+import { ADDITIONAL_SERVICES } from "@/lib/constants";
 import { Reveal, RevealList } from "@/components/shared/Reveal";
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
@@ -87,15 +88,7 @@ const Services = () => {
     }
   ];
 
-  const additionalServices = [
-    { name: "Website Optimization", price: "₦50,000 - ₦150,000" },
-    { name: "Monthly Maintenance", price: "₦15,000 - ₦50,000/month" },
-    { name: "UI/UX Design", price: "₦75,000 - ₦200,000" },
-    { name: "Custom Development", price: "Hourly: ₦5,000 - ₦15,000" },
-    { name: "Basic Chatbot", price: "₦30k - ₦50k" },
-    { name: "Premium Chatbot", price: "₦70k - ₦120k" },
-    { name: "Automation", price: "Contact us" }
-  ];
+  const additionalServices = content.extraServices?.length ? content.extraServices : ADDITIONAL_SERVICES;
 
   return (
     <section id="services" className="py-20 md:py-32 bg-card/20 relative overflow-hidden">

@@ -270,3 +270,12 @@ export const SKILLS = {
   mobile: ["React Native", "Flutter", "Expo", "Mobile UI Design"],
   tools: ["Figma", "Git", "Vercel", "AWS", "Docker", "Jira"]
 };
+export const ADDITIONAL_SERVICES = [
+    { name: "Website Optimization", price: "₦50,000 - ₦150,000" },
+    { name: "Monthly Maintenance", price: "₦15,000 - ₦50,000/month" },
+    { name: "UI/UX Design", price: "₦75,000 - ₦200,000" },
+    { name: "Custom Development", price: "Hourly: ₦5,000 - ₦15,000" },
+    { name: "Basic Chatbot", price: "₦30k - ₦50k" },
+    { name: "Premium Chatbot", price: "₦70k - ₦120k" },
+    { name: "Automation", price: "Contact us" }
+];
