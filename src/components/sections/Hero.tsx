@@ -38,7 +38,7 @@ const Hero = () => {
 
         <Reveal delay={0.3}>
           <p className="text-lg sm:text-xl md:text-2xl lg:text-3xl text-foreground/70 max-w-3xl mb-12 leading-relaxed font-medium text-center mx-auto px-4 sm:px-0">
-            {hero.subtitle}. <span className="text-foreground/90">{hero.description}</span>
+            <span className="block mb-4">{hero.subtitle}</span><span className="block text-foreground/90">{hero.description}</span>
           </p>
         </Reveal>
 
