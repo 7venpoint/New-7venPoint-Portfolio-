@@ -1,6 +1,15 @@
 import { useEffect, useState, type FormEvent } from "react";
 import * as s from "@/lib/supabase";
 import { toast } from "sonner";
+import { SERVICES, PROJECT_IMAGES, NIGERIAN_FAQ, TESTIMONIALS } from "@/lib/constants";
+
+const ORIGINALS: Record<string, any[]> = {
+  service: SERVICES.map(x => ({ title: x.title, summary: x.description, price: x.price })),
+  project: PROJECT_IMAGES.projects.map(x => ({ title: x.title, summary: x.description, image: x.image, url: x.link, tags: x.tags.join(",") })),
+  faq: NIGERIAN_FAQ.map(x => ({ title: x.question, body: x.answer })),
+  testimonial: TESTIMONIALS.map(x => ({ title: x.name, category: x.role, body: x.content, image: x.avatar })),
+};
+const slugify = (t: string) => t.toLowerCase().trim().replace(/[^a-z0-9]+/g, "-");
 
 const box = "w-full rounded-lg border border-border bg-background p-2";
 const btn = "rounded-lg bg-[#0b2a6f] px-4 py-2 text-white";
@@ -54,7 +63,7 @@ function Dashboard({ out }: { out: () => void }) {
     act(async () => { await patch(id ? `cms_items?id=eq.${id}` : "cms_items", id ? "PATCH" : "POST", row); setEdit(null); });
   };
   return <div className="mx-auto max-w-5xl space-y-4 px-4 pb-16 pt-28">
-    <nav className="flex flex-wrap gap-2">{["overview", "home", "about", "skills", ...Object.keys(TYPES), "enquiries", "media", "cms_settings"].map(t =>
+    <nav className="flex flex-wrap gap-2">{["overview", "home", "about", "skills", ...Object.keys(TYPES), "enquiries", "media", "settings"].map(t =>
       <button key={t} onClick={() => { setTab(t); setEdit(null); }} className={t === tab ? btn : "rounded-lg border border-border px-4 py-2"}>{TYPES[t as keyof typeof TYPES] || t}</button>)}
       <button onClick={out}>Log out</button></nav>
     {tab === "overview" && <><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[
@@ -71,11 +80,13 @@ function Dashboard({ out }: { out: () => void }) {
       {["published", "featured"].map(f => <label key={f} className="mr-4"><input type="checkbox" checked={!!edit[f]} onChange={e => setEdit({ ...edit, [f]: e.target.checked })} /> {f}</label>)}
       <div><button className={btn}>Save</button> <button type="button" onClick={() => setEdit(null)}>Cancel</button></div>
     </form> : <><button className={btn} onClick={() => setEdit({ type: tab, title: "", published: false, featured: false })}>Add new</button>
+      {ORIGINALS[tab] && <button className="ml-3 underline" onClick={() => act(() => s.db("cms_items?on_conflict=type,slug", { method: "POST", headers: { Prefer: "resolution=ignore-duplicates" }, body: JSON.stringify(ORIGINALS[tab].map(o => ({ ...o, type: tab, slug: slugify(o.title), published: true }))) }))}>Import original content</button>}
       {items.filter(i => i.type === tab).map(i => <div key={i.id} className="flex justify-between gap-2 border-b border-border py-2"><span>{i.title} {i.published ? "" : "(draft)"}</span>
         <span className="flex gap-3"><button onClick={() => { const d = i.publish_at && new Date(i.publish_at); setEdit({ ...i, publish_at: d ? new Date(+d - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16) : "" }); }}>Edit</button>
           <button onClick={() => confirm("Delete?") && act(() => patch(`cms_items?id=eq.${i.id}`, "DELETE"))}>Delete</button></span></div>)}</>)}
     {tab === "enquiries" && enq.map(q => <div key={q.id} className="space-y-1 rounded-xl border border-border p-3">
       <b>{q.name}</b> · <a className="underline" href={`mailto:${q.email}?subject=Re: ${encodeURIComponent(q.subject || "")}`}>{q.email}</a>
+      <p><a className={btn + " inline-block"} href={`mailto:${q.email}?subject=${encodeURIComponent("Re: " + (q.subject || "Your enquiry"))}&body=${encodeURIComponent("Hello " + q.name + ",\n\n")}`}>Reply by email</a> <button type="button" className="ml-3 underline" onClick={() => run(() => navigator.clipboard.writeText(q.email), "Email copied")}>Copy email</button></p>
       <p className="text-sm">{new Date(q.created_at).toLocaleString()} · {q.subject}</p><p className="whitespace-pre-wrap">{q.message}</p>
       <select className="bg-background" value={q.status} onChange={e => act(() => patch(`cms_enquiries?id=eq.${q.id}`, "PATCH", { status: e.target.value }))}>{["new", "read", "pending", "resolved"].map(o => <option key={o}>{o}</option>)}</select>
       <button className="ml-4" onClick={() => confirm("Delete?") && act(() => patch(`cms_enquiries?id=eq.${q.id}`, "DELETE"))}>Delete</button></div>)}
