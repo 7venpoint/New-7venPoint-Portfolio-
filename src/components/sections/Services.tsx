@@ -58,6 +58,7 @@ const DetailedServiceCard = ({ title, description, benefits, hasLearnMore = true
 
 const Services = () => {
   const { content } = useContent();
+  const { settings } = content;
   const { services } = content;
 
   const coreServices = [
@@ -105,14 +106,12 @@ const Services = () => {
             </Reveal>
             <Reveal delay={0.2}>
               <h2 className="text-[clamp(1.8rem,8vw,3.5rem)] md:text-6xl font-heading font-black mb-6 md:mb-8 leading-tight">
-                <span className="text-fancy">Comprehensive Digital</span> <br />
-                <span className="text-white">Solutions</span>
+                <span className="text-fancy">{settings.text?.servicesHeading || "Comprehensive Digital"}</span> <br />
+                <span className="text-white">{settings.text?.servicesHeadingAccent || "Solutions"}</span>
               </h2>
             </Reveal>
             <Reveal delay={0.3}>
-              <p className="text-foreground/60 text-lg md:text-xl leading-relaxed max-w-2xl">
-                From initial strategy to final launch, I provide end-to-end development and design services to help your business thrive online, comprehensive digital solutions, after customization and seo.
-              </p>
+              <p className="text-foreground/60 text-lg md:text-xl leading-relaxed max-w-2xl">{settings.text?.servicesIntro || "From initial strategy to final launch, I provide end-to-end development and design services to help your business thrive online, comprehensive digital solutions, after customization and seo."}</p>
             </Reveal>
           </div>
         </div>

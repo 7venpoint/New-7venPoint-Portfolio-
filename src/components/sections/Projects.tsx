@@ -1,3 +1,4 @@
+import { optimized } from "@/lib/img";
 import React from "react";
 import { ExternalLink, ArrowUpRight } from "lucide-react";
 import { useContent } from "@/context/ContentContext";
@@ -49,7 +50,7 @@ const Projects = () => {
               {/* Image Container */}
               <div className="relative h-64 sm:h-80 md:h-[450px] overflow-hidden">
                 <img
-                  src={project.image}
+                  src={optimized(project.image, 800)}
                   alt={project.title}
                   loading="lazy"
                   className="w-full h-full object-cover transition-all duration-1000 group-hover:scale-110"

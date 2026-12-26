@@ -30,5 +30,15 @@ export const setPassword = async (password: string) => call("/auth/v1/user", { m
 export const isAdmin = async () => !!(await token()) && (await db("rpc/cms_is_admin", post({}))) === true;
 export const fileUrl = (n: string) => `${URL_}/storage/v1/object/public/portfolio/${n}`;
 export const listFiles = async () => call("/storage/v1/object/list/portfolio", post({ prefix: "", limit: 500 }), await token());
-export const upload = async (f: File) => call(`/storage/v1/object/portfolio/${Date.now()}-${f.name.replace(/[^\w.-]/g, "_")}`, { method: "POST", body: f, headers: { "Content-Type": f.type } }, await token());
+async function shrink(f: File): Promise<File> {
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type)) return f;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas"); c.width = bmp.width * k; c.height = bmp.height * k;
+    c.getContext("2d")!.drawImage(bmp, 0, 0, c.width, c.height);
+    const b = await new Promise<Blob | null>(r => c.toBlob(r, "image/webp", 0.8));
+    return b && b.type === "image/webp" && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, ".webp"), { type: b.type }) : f;
+  } catch { return f; }
+}
+export const upload = async (file: File) => { const f = await shrink(file); return call(`/storage/v1/object/portfolio/${Date.now()}-${f.name.replace(/[^\w.-]/g, "_")}`, { method: "POST", body: f, headers: { "Content-Type": f.type } }, await token()); };
 export const removeFile = async (n: string) => call(`/storage/v1/object/portfolio/${n}`, { method: "DELETE" }, await token());

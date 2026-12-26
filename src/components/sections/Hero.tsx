@@ -1,3 +1,4 @@
+import { optimized } from "@/lib/img";
 import React from "react";
 import { Mail, MapPin, ArrowRight } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -98,7 +99,7 @@ const Hero = () => {
             
             <div className="relative w-full min-h-[400px] lg:min-h-[700px] rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl bg-white/5 flex items-center justify-center">
               <img
-                src={projectData.portrait}
+                src={optimized(projectData.portrait, 800)}
                 alt={settings.founderName || hero.title}
                 className="w-full h-full object-contain transition-all duration-1000 group-hover:scale-105 z-10 relative"
               />

@@ -37,6 +37,7 @@ export interface ContentState {
   pages?: { name: string; href: string }[];
   settings: {
     logo?: string;
+    text?: Record<string, string>;
     founderName?: string;
     founderRole?: string;
     locationBadge?: string;
@@ -140,14 +141,16 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         projects: { ...S.projects, portrait: d.portrait || S.projects.portrait, projects: pj.length ? pj : S.projects.projects },
         contact: { ...S.contact, ...d },
         hero: { title: d.heroTitle || S.hero.title, subtitle: d.heroSubtitle || S.hero.subtitle, description: d.heroDescription || S.hero.description },
-        settings: { ...S.settings, logo: d.logo, founderName: d.founderName, founderRole: d.founderRole, locationBadge: d.locationBadge, businessName: d.businessName || S.settings.businessName, siteDescription: d.siteDescription || S.settings.siteDescription, socials: { ...S.settings.socials, ...d } } });
+        settings: { ...S.settings, text: d, logo: d.logo, founderName: d.founderName, founderRole: d.founderRole, locationBadge: d.locationBadge, businessName: d.businessName || S.settings.businessName, siteDescription: d.siteDescription || S.settings.siteDescription, socials: { ...S.settings.socials, ...d } } });
     };
+    const giveUp = setTimeout(() => setLoading(false), 6000);
     if (configured) load().catch(console.error).finally(() => setLoading(false)); else setLoading(false);
+    return () => clearTimeout(giveUp);
   }, []);
 
   return (
     <ContentContext.Provider value={{ content, loading }}>
-      {children}
+      {loading ? <div role="status" aria-label="Loading" className="flex min-h-screen items-center justify-center bg-background"><div className="h-10 w-10 animate-spin rounded-full border-4 border-muted border-t-primary" /></div> : children}
     </ContentContext.Provider>
   );
 };

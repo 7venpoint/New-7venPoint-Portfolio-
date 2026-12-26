@@ -1,24 +1,26 @@
+import { lazy, Suspense } from "react";
 import { BrowserRouter as Router, Routes, Route, Navigate } from "react-router-dom";
 import { Toaster } from "sonner";
 import Navbar from "./components/layout/Navbar";
 import Footer from "./components/layout/Footer";
 import Home from "./pages/Home";
-import AboutPage from "./pages/About";
-import ServicesPage from "./pages/ServicesPage";
-import ProjectsPage from "./pages/ProjectsPage";
-import FAQPage from "./pages/FAQPage";
-import ContactPage from "./pages/ContactPage";
-import PrivacyPolicyPage from "./pages/PrivacyPolicyPage";
-import TermsOfServicePage from "./pages/TermsOfServicePage";
+const AboutPage = lazy(() => import("./pages/About"));
+const ServicesPage = lazy(() => import("./pages/ServicesPage"));
+const ProjectsPage = lazy(() => import("./pages/ProjectsPage"));
+const FAQPage = lazy(() => import("./pages/FAQPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const PrivacyPolicyPage = lazy(() => import("./pages/PrivacyPolicyPage"));
+const TermsOfServicePage = lazy(() => import("./pages/TermsOfServicePage"));
 import AIChatBubble from "./components/shared/AIChatBubble";
 import ScrollToTop from "./components/shared/ScrollToTop";
 import { ContentProvider } from "./context/ContentContext";
-import Admin from "./pages/admin/Admin";
-import Posts from "./pages/Posts";
+const Admin = lazy(() => import("./pages/admin/Admin"));
+const Posts = lazy(() => import("./pages/Posts"));
 import "./custom.css";
 
 function AppRoutes() {
   return (
+    <Suspense fallback={<div className="min-h-screen" />}>
     <Routes>
       <Route path="/admin/*" element={<Admin />} />
       <Route path="/blog" element={<Posts type="post" />} />
@@ -34,6 +36,7 @@ function AppRoutes() {
       <Route path="/terms-of-service" element={<TermsOfServicePage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 

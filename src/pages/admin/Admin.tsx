@@ -17,7 +17,7 @@ const box = "w-full rounded-lg border border-border bg-background p-2";
 const btn = "rounded-lg bg-[#0b2a6f] px-4 py-2 text-white";
 const run = async (f: () => Promise<unknown>, ok = "Saved") => { try { await f(); toast.success(ok); } catch (e: any) { toast.error(e.message); } };
 const TYPES = { service: "Services", project: "Portfolio", faq: "FAQ", testimonial: "Testimonials", post: "Blog", page: "Pages" } as const;
-const SECTIONS: Record<string, string[]> = { home: ["heroTitle", "heroSubtitle", "heroDescription", "founderName", "founderRole", "locationBadge", "portrait"], about: ["aboutTitle", "aboutHighlight", "aboutText", "aboutQuote"], skills: ["skillsFrontend", "skillsBackend", "skillsMobile", "skillsTools"] };
+const SECTIONS: Record<string, string[]> = { headings: ["servicesHeading", "servicesHeadingAccent", "servicesIntro", "skillsHeading", "skillsHeadingAccent", "skillsIntro"], home: ["heroTitle", "heroSubtitle", "heroDescription", "founderName", "founderRole", "locationBadge", "portrait"], about: ["aboutTitle", "aboutHighlight", "aboutText", "aboutQuote"], skills: ["skillsFrontend", "skillsBackend", "skillsMobile", "skillsTools"] };
 const FIELDS = ["title", "slug", "summary", "body", "image", "price", "url", "category", "tags", "publish_at", "seo_title", "seo_description"];
 const SETTINGS = ["businessName", "logo", "email", "phone", "whatsapp", "location", "facebook", "instagram", "twitter", "linkedin", "github", "siteDescription"];
 
@@ -76,7 +76,7 @@ function Dashboard({ out }: { out: () => void }) {
     act(async () => { await patch(id ? `cms_items?id=eq.${id}` : "cms_items", id ? "PATCH" : "POST", row); setEdit(null); });
   };
   return <div className="mx-auto max-w-5xl space-y-4 px-4 pb-16 pt-28">
-    <nav className="flex flex-wrap gap-2">{["overview", "home", "about", "skills", ...Object.keys(TYPES), "enquiries", "media", "settings"].map(t =>
+    <nav className="flex flex-wrap gap-2">{["overview", "home", "headings", "about", "skills", ...Object.keys(TYPES), "enquiries", "media", "settings"].map(t =>
       <button key={t} onClick={() => { setTab(t); setEdit(null); }} className={t === tab ? btn : "rounded-lg border border-border px-4 py-2"}>{TYPES[t as keyof typeof TYPES] || t}</button>)}
       <button onClick={out}>Log out</button></nav>
     {tab === "overview" && <><div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[
@@ -109,7 +109,7 @@ function Dashboard({ out }: { out: () => void }) {
     {(tab === "settings" || tab in SECTIONS) && <form className="space-y-2" onSubmit={e => { e.preventDefault(); act(() => patch("cms_settings?id=eq.1", "PATCH", { data: cfg })); }}>
       <button type="button" className="underline" onClick={importSettings}>Import original content</button>
       {tab === "home" && <label className="block">Upload founder photo <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) run(async () => { const r = await s.upload(f); setCfg((x: any) => ({ ...x, portrait: s.fileUrl(r.Key.replace("portfolio/", "")) })); }, "Uploaded. Now tap Save"); }} /></label>}
-      {(SECTIONS[tab] || SETTINGS).map(k => <label key={k} className="block text-sm">{k}<textarea rows={k === "aboutText" ? 8 : 1} className={box} value={cfg[k] || ""} onChange={e => setCfg({ ...cfg, [k]: e.target.value })} /></label>)}
+      {(SECTIONS[tab] || SETTINGS).map(k => <label key={k} className="block text-sm">{k}<textarea rows={k === "aboutText" ? 8 : k.endsWith("Intro") ? 4 : 1} className={box} value={cfg[k] || ""} onChange={e => setCfg({ ...cfg, [k]: e.target.value })} /></label>)}
       <button className={btn}>Save</button></form>}
   </div>;
 }

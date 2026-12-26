@@ -1,3 +1,4 @@
+import { optimized } from "@/lib/img";
 import React from "react";
 import { Quote } from "lucide-react";
 import { useContent } from "@/context/ContentContext";
@@ -44,7 +45,7 @@ const Testimonials = () => {
               <div className="flex items-center gap-4 md:gap-6 pt-8 md:pt-10 border-t border-white/5">
                 <div className="relative">
                   <img
-                    src={item.avatar}
+                    src={optimized(item.avatar, 160)}
                     alt={item.name}
                     loading="lazy"
                     className="w-14 h-14 md:w-18 md:h-18 rounded-xl md:rounded-[1.5rem] object-cover border-2 border-primary/20 shadow-xl"

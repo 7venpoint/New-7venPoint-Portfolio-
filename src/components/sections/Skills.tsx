@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from "framer-motion";
 
 const Skills = () => {
   const { content } = useContent();
+  const { settings } = content;
   const { skills: SKILLS } = content;
   const [activeTab, setActiveTab] = useState<keyof typeof SKILLS>("frontend");
 
@@ -32,15 +33,12 @@ const Skills = () => {
             </Reveal>
             <Reveal delay={0.2}>
               <h2 className="text-3xl md:text-6xl font-heading font-black mb-8 md:mb-10 leading-tight">
-                <span className="text-fancy">Technologies &</span> <br />
-                <span className="text-white">Expertise</span>
+                <span className="text-fancy">{settings.text?.skillsHeading || "Technologies &"}</span> <br />
+                <span className="text-white">{settings.text?.skillsHeadingAccent || "Expertise"}</span>
               </h2>
             </Reveal>
             <Reveal delay={0.3}>
-              <p className="text-foreground/70 text-lg md:text-xl mb-10 md:mb-12 leading-relaxed font-medium">
-                I leverage a modern stack to build performant, secure, and user-friendly digital products. 
-                Always learning, always evolving with the tech landscape.
-              </p>
+              <p className="text-foreground/70 text-lg md:text-xl mb-10 md:mb-12 leading-relaxed font-medium">{settings.text?.skillsIntro || "I leverage a modern stack to build performant, secure, and user-friendly digital products. Always learning, always evolving with the tech landscape."}</p>
             </Reveal>
 
             <div className="flex flex-wrap gap-2 md:gap-4 mb-10">
