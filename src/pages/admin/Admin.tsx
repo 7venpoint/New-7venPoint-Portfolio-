@@ -17,7 +17,7 @@ const box = "w-full rounded-lg border border-border bg-background p-2";
 const btn = "rounded-lg bg-[#0b2a6f] px-4 py-2 text-white";
 const run = async (f: () => Promise<unknown>, ok = "Saved") => { try { await f(); toast.success(ok); } catch (e: any) { toast.error(e.message); } };
 const TYPES = { service: "Services", project: "Portfolio", faq: "FAQ", testimonial: "Testimonials", post: "Blog", page: "Pages" } as const;
-const SECTIONS: Record<string, string[]> = { home: ["heroTitle", "heroSubtitle", "heroDescription"], about: ["aboutTitle", "aboutHighlight", "aboutText", "aboutQuote"], skills: ["skillsFrontend", "skillsBackend", "skillsMobile", "skillsTools"] };
+const SECTIONS: Record<string, string[]> = { home: ["heroTitle", "heroSubtitle", "heroDescription", "founderName", "founderRole", "locationBadge", "portrait"], about: ["aboutTitle", "aboutHighlight", "aboutText", "aboutQuote"], skills: ["skillsFrontend", "skillsBackend", "skillsMobile", "skillsTools"] };
 const FIELDS = ["title", "slug", "summary", "body", "image", "price", "url", "category", "tags", "publish_at", "seo_title", "seo_description"];
 const SETTINGS = ["businessName", "logo", "email", "phone", "whatsapp", "location", "facebook", "instagram", "twitter", "linkedin", "github", "siteDescription"];
 
@@ -62,6 +62,7 @@ function Dashboard({ out }: { out: () => void }) {
     const { contact: c, settings: g, hero: h, about: a, skills: k } = content;
     return { businessName: g.businessName, logo: g.logo || "", siteDescription: g.siteDescription, email: c.email, phone: c.phone, whatsapp: c.whatsapp, location: c.location,
       facebook: c.facebook, instagram: c.instagram, twitter: c.twitter, linkedin: c.linkedin, github: c.github,
+      founderName: g.founderName || h.title, founderRole: g.founderRole || "Lead Developer", locationBadge: g.locationBadge || "Based in Lagos", portrait: content.projects.portrait,
       heroTitle: h.title, heroSubtitle: h.subtitle, heroDescription: h.description,
       aboutTitle: a.title, aboutHighlight: a.highlight, aboutText: a.description.join("\n\n"), aboutQuote: a.quote,
       skillsFrontend: k.frontend.join(", "), skillsBackend: k.backend.join(", "), skillsMobile: k.mobile.join(", "), skillsTools: k.tools.join(", ") };
@@ -107,6 +108,7 @@ function Dashboard({ out }: { out: () => void }) {
         <button onClick={() => { const used = items.some(i => `${i.image} ${i.body}`.includes(f.name)) || JSON.stringify(cfg).includes(f.name); used ? toast.error("File is in use") : confirm("Delete?") && act(() => s.removeFile(f.name)); }}>Delete</button></div>)}</>}
     {(tab === "settings" || tab in SECTIONS) && <form className="space-y-2" onSubmit={e => { e.preventDefault(); act(() => patch("cms_settings?id=eq.1", "PATCH", { data: cfg })); }}>
       <button type="button" className="underline" onClick={importSettings}>Import original content</button>
+      {tab === "home" && <label className="block">Upload founder photo <input type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) run(async () => { const r = await s.upload(f); setCfg((x: any) => ({ ...x, portrait: s.fileUrl(r.Key.replace("portfolio/", "")) })); }, "Uploaded. Now tap Save"); }} /></label>}
       {(SECTIONS[tab] || SETTINGS).map(k => <label key={k} className="block text-sm">{k}<textarea rows={k === "aboutText" ? 8 : 1} className={box} value={cfg[k] || ""} onChange={e => setCfg({ ...cfg, [k]: e.target.value })} /></label>)}
       <button className={btn}>Save</button></form>}
   </div>;

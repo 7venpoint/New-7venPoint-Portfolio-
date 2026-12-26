@@ -37,6 +37,9 @@ export interface ContentState {
   pages?: { name: string; href: string }[];
   settings: {
     logo?: string;
+    founderName?: string;
+    founderRole?: string;
+    locationBadge?: string;
     siteName: string;
     siteDescription: string;
     businessName: string;
@@ -134,10 +137,10 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({ child
         pages: rows.filter((r: any) => r.type === "page" && r.featured).map((r: any) => ({ name: r.title, href: `/p/${r.slug}` })),
         about: { ...S.about, title: d.aboutTitle || S.about.title, highlight: d.aboutHighlight || S.about.highlight, quote: d.aboutQuote || S.about.quote, description: d.aboutText ? d.aboutText.split(/\n\n+/) : S.about.description },
         services: sv.length ? sv : S.services,
-        projects: pj.length ? { ...S.projects, projects: pj } : S.projects,
+        projects: { ...S.projects, portrait: d.portrait || S.projects.portrait, projects: pj.length ? pj : S.projects.projects },
         contact: { ...S.contact, ...d },
         hero: { title: d.heroTitle || S.hero.title, subtitle: d.heroSubtitle || S.hero.subtitle, description: d.heroDescription || S.hero.description },
-        settings: { ...S.settings, logo: d.logo, businessName: d.businessName || S.settings.businessName, siteDescription: d.siteDescription || S.settings.siteDescription, socials: { ...S.settings.socials, ...d } } });
+        settings: { ...S.settings, logo: d.logo, founderName: d.founderName, founderRole: d.founderRole, locationBadge: d.locationBadge, businessName: d.businessName || S.settings.businessName, siteDescription: d.siteDescription || S.settings.siteDescription, socials: { ...S.settings.socials, ...d } } });
     };
     if (configured) load().catch(console.error).finally(() => setLoading(false)); else setLoading(false);
   }, []);

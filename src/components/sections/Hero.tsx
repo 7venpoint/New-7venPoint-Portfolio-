@@ -28,8 +28,8 @@ const Hero = () => {
 
         <Reveal delay={0.2}>
           <div className="flex flex-col items-center justify-center text-center w-full max-w-[100vw] overflow-hidden">
-            <h1 className="text-[clamp(2.2rem,11vw,12rem)] font-heading font-black mb-10 leading-[0.85] tracking-tighter overflow-visible text-center mx-auto">
-              <span className="text-fancy inline-block transform-gpu py-2 whitespace-nowrap">
+            <h1 className="text-[clamp(2.2rem,10vw,7rem)] font-heading font-black mb-10 leading-[1.05] max-w-full px-2 tracking-tighter overflow-visible text-center mx-auto">
+              <span className="text-fancy inline-block transform-gpu py-2 max-w-full break-words">
                 {hero.title}
               </span>
             </h1>
@@ -99,15 +99,15 @@ const Hero = () => {
             <div className="relative w-full min-h-[400px] lg:min-h-[700px] rounded-[2rem] sm:rounded-[3rem] overflow-hidden border border-white/10 shadow-2xl bg-white/5 flex items-center justify-center">
               <img
                 src={projectData.portrait}
-                alt={hero.title}
+                alt={settings.founderName || hero.title}
                 className="w-full h-full object-contain transition-all duration-1000 group-hover:scale-105 z-10 relative"
               />
               <div className="absolute inset-0 bg-white/5 backdrop-blur-3xl z-0" />
               <div className="absolute inset-0 bg-gradient-to-t from-background/40 via-transparent to-transparent opacity-80 z-11 pointer-events-none" />
               
               <div className="absolute bottom-6 left-6 sm:bottom-10 sm:left-12 text-left hidden xs:block z-20">
-                <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mb-1 sm:mb-2">Lead Developer</p>
-                <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tighter whitespace-nowrap">{hero.title}</h3>
+                <p className="text-[10px] font-black text-primary uppercase tracking-[0.4em] mb-1 sm:mb-2">{settings.founderRole || "Lead Developer"}</p>
+                <h3 className="text-2xl sm:text-4xl font-black text-white tracking-tighter whitespace-nowrap">{settings.founderName || hero.title}</h3>
               </div>
 
               <div className="absolute -bottom-1 -right-1 glass px-6 py-4 sm:px-10 sm:py-8 rounded-tl-[2rem] sm:rounded-tl-[3.5rem] border-t border-l border-white/20 shadow-2xl flex items-center gap-4 sm:gap-6 z-20">
@@ -123,7 +123,7 @@ const Hero = () => {
             
             <div className="absolute -top-6 sm:-top-8 left-1/2 -translate-x-1/2 glass px-6 py-3 sm:px-8 sm:py-4 rounded-xl sm:rounded-2xl border border-white/10 shadow-xl flex items-center gap-3 sm:gap-4 z-20 whitespace-nowrap">
               <div className="w-2.5 h-2.5 sm:w-3.5 sm:h-3.5 rounded-full bg-green-500 animate-pulse shadow-[0_0_15px_rgba(34,197,94,0.8)]" />
-              <p className="text-[10px] sm:text-sm font-black uppercase tracking-[0.2em] text-white/90">Based in Lagos</p>
+              <p className="text-[10px] sm:text-sm font-black uppercase tracking-[0.2em] text-white/90">{settings.locationBadge || "Based in Lagos"}</p>
             </div>
           </div>
         </Reveal>
